@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sorgu Paneli</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b0f14;color:#e6edf3;font-family:system-ui,sans-serif}
+  .kutu{width:100%;max-width:360px;background:#131a22;border:1px solid #23303d;border-radius:14px;padding:24px;text-align:center}
+  h1{font-size:22px;margin-bottom:6px}
+  .alt{color:#3ddc84;font-size:13px;margin-bottom:18px}
+  input{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #2b3a49;background:#0b0f14;color:#fff;font-size:16px}
+  button{width:100%;padding:13px;border:0;border-radius:8px;background:#3ddc84;color:#04110a;font-weight:700;font-size:16px}
+  .gizli{display:none}
+  .cubuk{height:10px;background:#0b0f14;border-radius:6px;overflow:hidden;margin:18px 0 10px}
+  #dolgu{height:100%;width:0;background:#3ddc84}
+  #uyari h1{color:#ff4d4f;font-size:28px;margin-bottom:12px}
+  #uyari p{line-height:1.5;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="kutu" id="panel">
+  <h1>SORGU PANELİ</h1>
+  <p class="alt">Tamamen ücretsiz • %100 güvenli</p>
+  <form id="form" autocomplete="off">
+    <input placeholder="Ad" required>
+    <input placeholder="Soyad" required>
+    <input placeholder="İl" required>
+    <input placeholder="İlçe" required>
+    <button type="submit">Sorgula!</button>
+  </form>
+</div>
+
+<div class="kutu gizli" id="yukleme">
+  <h1>Sorgulanıyor...</h1>
+  <div class="cubuk"><div id="dolgu"></div></div>
+  <p id="durum">Bağlantı kuruluyor</p>
+</div>
+
+<div class="kutu gizli" id="uyari">
+  <h1>⚠️ YAKALANDIN!</h1>
+  <p>Başkasının kişisel bilgilerini sorgulamaya çalışmak şaka değil, <b>suçtur.</b></p>
+  <p>Bu bir şaka sitesiydi: hiçbir bilgi kaydedilmedi. Ama bir daha deneme!</p>
+  <p>Emniyet'e yönlendiriliyorsun...</p>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const goster = id => ['panel','yukleme','uyari'].forEach(k => $(k).classList.toggle('gizli', k !== id));
+  const mesajlar = ['Bağlantı kuruluyor','Veritabanı taranıyor','Kayıtlar eşleştiriliyor','Sonuç hazırlanıyor'];
+  let sayac;
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();               // hiçbir veri gönderilmez
+    $('form').reset();
+    goster('yukleme');
+    let yuzde = 0;
+    sayac = setInterval(() => {
+      yuzde++;
+      $('dolgu').style.width = yuzde + '%';
+      $('durum').textContent = mesajlar[Math.min(3, Math.floor(yuzde / 25))] + ' %' + yuzde;
+      if (yuzde >= 100) {
+        clearInterval(sayac);
+        goster('uyari');
+        setTimeout(() => location.href = 'https://www.egm.gov.tr', 4000);
+      }
+    }, 50);
+  });
+
+  // Geri tuşuyla dönülürse başa al
+  window.addEventListener('pageshow', () => { clearInterval(sayac); goster('panel'); });
+</script>
+</body>
+</html>
